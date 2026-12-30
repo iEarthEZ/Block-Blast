@@ -130,6 +130,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 171560051}
+  - component: {fileID: 171560052}
   m_Layer: 0
   m_Name: Board
   m_TagString: Untagged
@@ -151,6 +152,23 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &171560052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 171560050}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 888ea5a3e9e540e41baf380f2e7dff3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cellPrefab: {fileID: 6750200997291113135, guid: 7f39403f04b5e6542ac7b305d8083446,
+    type: 3}
+  columns: 10
+  rows: 10
+  cellSpacing: 1
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
