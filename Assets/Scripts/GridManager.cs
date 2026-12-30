@@ -156,4 +156,6 @@ public class GridManager : MonoBehaviour
         placedBlocks[x, y] = null;
         occupied[x, y] = false;
     }
+
+    // figure out a fair system or game architecture
 }

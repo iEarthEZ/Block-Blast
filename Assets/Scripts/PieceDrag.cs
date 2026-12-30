@@ -5,6 +5,7 @@ public class PieceDrag : MonoBehaviour
     private Camera mainCamera;
     private Vector3 dragOffset;
     private GridManager gridManager;
+    private PieceSpawner pieceSpawner;
     private Vector3 originalPosition;
     private bool isLocked = false;
 
@@ -21,6 +22,11 @@ public class PieceDrag : MonoBehaviour
         mousePosition.z = transform.position.z - mainCamera.transform.position.z;
 
         return mainCamera.ScreenToWorldPoint(mousePosition);
+    }
+
+    public void SetPieceSpawner(PieceSpawner spawner)
+    {
+        pieceSpawner = spawner;
     }
 
     private void OnMouseDown()
@@ -71,6 +77,11 @@ public class PieceDrag : MonoBehaviour
             }
 
             isLocked = true;
+
+            if (pieceSpawner != null)
+            {
+                pieceSpawner.RegisterPlacedPiece();
+            }
 
             Collider2D collider2D = GetComponent<Collider2D>();
 

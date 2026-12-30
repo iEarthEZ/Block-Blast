@@ -5,6 +5,8 @@ public class PieceSpawner : MonoBehaviour
     [SerializeField] private GameObject piecePrefab;
     [SerializeField] private Transform[] spawnPoints;
 
+    private int piecesPlacedThisSet = 0;
+
     private Vector2Int[][] shapes =
     {
         // Single
@@ -362,6 +364,18 @@ public class PieceSpawner : MonoBehaviour
         }
     }
 
+    public void RegisterPlacedPiece()
+    {
+        piecesPlacedThisSet++;
+
+        if (piecesPlacedThisSet >= 3)
+        {
+            piecesPlacedThisSet = 0;
+
+            SpawnInitialPieces();
+        }
+    }
+
     private void SpawnPiece(int slotIndex)
     {
         int randomIndex = Random.Range(0, shapes.Length);
@@ -375,6 +389,16 @@ public class PieceSpawner : MonoBehaviour
             Destroy(newPiece);
             return;
         }
+
+        PieceDrag pieceDrag = newPiece.GetComponent<PieceDrag>();
+
+        if (pieceDrag == null)
+        {
+            Destroy(newPiece);
+            return;
+        }
+
+        pieceDrag.SetPieceSpawner(this);
 
         blockPiece.Initialize(shapes[randomIndex]);
     }
