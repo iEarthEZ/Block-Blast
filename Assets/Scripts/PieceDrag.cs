@@ -5,8 +5,8 @@ public class PieceDrag : MonoBehaviour
     private Camera mainCamera;
     private Vector3 dragOffset;
     private GridManager gridManager;
-
     private Vector3 originalPosition;
+    private bool isLocked = false;
 
     private void Awake()
     {
@@ -25,7 +25,7 @@ public class PieceDrag : MonoBehaviour
 
     private void OnMouseDown()
     {
-        if (mainCamera == null)
+        if (isLocked || mainCamera == null)
             return;
         
         dragOffset = transform.position - GetMouseWorldPosition();
@@ -35,7 +35,7 @@ public class PieceDrag : MonoBehaviour
 
     private void OnMouseDrag()
     {
-        if (mainCamera == null)
+        if (isLocked || mainCamera == null)
             return;
         
         transform.position = GetMouseWorldPosition() + dragOffset;
@@ -55,11 +55,20 @@ public class PieceDrag : MonoBehaviour
         
         Vector3 snappedPosition = gridManager.GetNearestCellPosition(transform.position);
 
-        bool placed = gridManager.TryPlacePiece(snappedPosition, blockPiece.GetShape());
+        bool placed = gridManager.TryPlacePiece(snappedPosition, blockPiece.GetShape(), blockPiece.transform);
 
         if (placed)
         {
             transform.position = snappedPosition;
+
+            transform.SetParent(gridManager.transform, true);
+
+            isLocked = true;
+
+            Collider2D collider2D = GetComponent<Collider2D>();
+
+            if (collider2D != null)
+                collider2D.enabled = false;
 
             // prevent moving an already placed piece
             enabled = false;

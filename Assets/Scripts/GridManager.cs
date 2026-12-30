@@ -7,11 +7,15 @@ public class GridManager : MonoBehaviour
     [SerializeField] private int columns = 10;
     [SerializeField] private int rows = 10;
     [SerializeField] private float cellSpacing = 1f;
+
     private bool[,] occupied;
+    private GameObject[,] placedBlocks;
 
     private void Start()
     {
         occupied = new bool[columns, rows];
+        placedBlocks = new GameObject[columns, rows];
+
         if (cellPrefab == null)
         {
             return;
@@ -40,12 +44,17 @@ public class GridManager : MonoBehaviour
         return new Vector3(startPosition.x + x * cellSpacing, startPosition.y + y * cellSpacing, worldPosition.z);
     }
 
-    public bool TryPlacePiece(Vector3 piecePosition, Vector2Int[] shape)
+    public bool TryPlacePiece(Vector3 piecePosition, Vector2Int[] shape, Transform pieceTransform)
     {
+        if (shape == null || shape.Length == 0 || pieceTransform == null || pieceTransform.childCount < shape.Length)
+        {
+            return false;
+        }
+
         Vector2 startPosition = new Vector2(transform.position.x - (columns - 1) * cellSpacing / 2f, transform.position.y - (rows - 1) * cellSpacing / 2f);
 
-        int startX = Mathf.RoundToInt((piecePosition.x - piecePosition.y) / cellSpacing);
-        int startY = Mathf.RoundToInt((piecePosition.y - piecePosition.y) / cellSpacing);
+        int startX = Mathf.RoundToInt((piecePosition.x - startPosition.x) / cellSpacing);
+        int startY = Mathf.RoundToInt((piecePosition.y - startPosition.y) / cellSpacing);
 
         foreach (Vector2Int cell in shape)
         {
@@ -59,14 +68,15 @@ public class GridManager : MonoBehaviour
                 return false;
         }
 
-        foreach (Vector2Int cell in shape)
+        for (int i = 0; i < shape.Length; i++)
         {
-            int x = startX + cell.x;
-            int y = startY + cell.y;
+            int x = startX + shape[i].x;
+            int y = startY + shape[i].y;
 
             occupied[x, y] = true;
+            placedBlocks[x, y] = pieceTransform.GetChild(i).gameObject;
         }
-        
+
         return true;
     }
 }
