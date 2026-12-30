@@ -63,6 +63,13 @@ public class PieceDrag : MonoBehaviour
 
             transform.SetParent(gridManager.transform, true);
 
+            int linesCleared = gridManager.ClearCompletedLines();
+
+            if (linesCleared > 0)
+            {
+                Debug.Log("lines cleared: " + linesCleared);
+            }
+
             isLocked = true;
 
             Collider2D collider2D = GetComponent<Collider2D>();

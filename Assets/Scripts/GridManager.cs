@@ -79,4 +79,81 @@ public class GridManager : MonoBehaviour
 
         return true;
     }
+
+    public int ClearCompletedLines()
+    {
+        bool[] fullRows = new bool[rows];
+        bool[] fullColumns = new bool[columns];
+
+        int linesCleared = 0;
+
+        for (int y = 0; y < rows; y++)
+        {
+            bool complete = true;
+            for (int x = 0; x < columns; x++)
+            {
+                if (!occupied[x, y])
+                {
+                    complete = false;
+                    break;
+                }
+            }
+
+            fullRows[y] = complete;
+        }
+
+        for (int x = 0; x < columns; x++)
+        {
+            bool complete = true;
+            for (int y = 0; y < rows; y++)
+            {
+                if (!occupied[x, y])
+                {
+                    complete = false;
+                    break;
+                }
+            }
+
+            fullColumns[x] = complete;
+        }
+
+        for (int y = 0; y < rows; y++)
+        {
+            if (!fullRows[y])
+                continue;
+
+            linesCleared++;
+
+            for (int x = 0; x < columns; x++)
+            {
+                ClearCell(x, y);
+            }
+        }
+
+        for (int x = 0; x < columns; x++)
+        {
+            if (!fullColumns[x])
+                continue;
+
+            linesCleared++;
+
+            for (int y = 0; y < rows; y++)
+            {
+                ClearCell(x, y);
+            }
+        }
+
+        return linesCleared;
+    }
+
+    private void ClearCell(int x, int y)
+    {
+        if (placedBlocks[x, y] != null)
+        {
+            Destroy(placedBlocks[x, y]);
+        }
+
+        placedBlocks[x, y] = null;
+        occupied[x, y] = false;
+    }
 }
