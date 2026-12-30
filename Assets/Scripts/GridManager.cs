@@ -4,30 +4,38 @@ public class GridManager : MonoBehaviour
 {
     [Header("Grid Settings")]
     [SerializeField] private GameObject cellPrefab;
-    [SerializeField] private int columns = 10;
-    [SerializeField] private int rows = 10;
+    [SerializeField] private int columns = 8;
+    [SerializeField] private int rows = 8;
     [SerializeField] private float cellSpacing = 1f;
 
     private bool[,] occupied;
     private GameObject[,] placedBlocks;
 
-    private void Start()
+    private void Awake()
     {
         occupied = new bool[columns, rows];
         placedBlocks = new GameObject[columns, rows];
 
         if (cellPrefab == null)
         {
+            Debug.LogError("Cell Prefab is not assigned!", this);
             return;
         }
 
-        Vector2 startPosition = new Vector2(-(columns - 1) * cellSpacing / 2f, -(rows - 1) * cellSpacing / 2f);
+        Vector2 startPosition = new Vector2(
+            transform.position.x - (columns - 1) * cellSpacing / 2f,
+            transform.position.y - (rows - 1) * cellSpacing / 2f
+        );
 
         for (int x = 0; x < columns; x++)
         {
             for (int y = 0; y < rows; y++)
             {
-                Vector3 position = new Vector3(startPosition.x + x * cellSpacing, startPosition.y + y * cellSpacing, 0f);
+                Vector3 position = new Vector3(
+                    startPosition.x + x * cellSpacing,
+                    startPosition.y + y * cellSpacing,
+                    0f
+                );
 
                 Instantiate(cellPrefab, position, Quaternion.identity, transform);
             }
@@ -36,25 +44,52 @@ public class GridManager : MonoBehaviour
 
     public Vector3 GetNearestCellPosition(Vector3 worldPosition)
     {
-        Vector2 startPosition = new Vector2(transform.position.x - (columns - 1) * cellSpacing / 2f, transform.position.y - (rows - 1) * cellSpacing / 2f);
+        Vector2 startPosition = new Vector2(
+            transform.position.x - (columns - 1) * cellSpacing / 2f,
+            transform.position.y - (rows - 1) * cellSpacing / 2f
+        );
 
-        int x = Mathf.RoundToInt((worldPosition.x - startPosition.x) / cellSpacing);
-        int y = Mathf.RoundToInt((worldPosition.y - startPosition.y) / cellSpacing);
+        int x = Mathf.RoundToInt(
+            (worldPosition.x - startPosition.x) / cellSpacing
+        );
 
-        return new Vector3(startPosition.x + x * cellSpacing, startPosition.y + y * cellSpacing, worldPosition.z);
+        int y = Mathf.RoundToInt(
+            (worldPosition.y - startPosition.y) / cellSpacing
+        );
+
+        return new Vector3(
+            startPosition.x + x * cellSpacing,
+            startPosition.y + y * cellSpacing,
+            worldPosition.z
+        );
     }
 
-    public bool TryPlacePiece(Vector3 piecePosition, Vector2Int[] shape, Transform pieceTransform)
+    public bool TryPlacePiece(
+        Vector3 piecePosition,
+        Vector2Int[] shape,
+        Transform pieceTransform)
     {
-        if (shape == null || shape.Length == 0 || pieceTransform == null || pieceTransform.childCount < shape.Length)
+        if (occupied == null || placedBlocks == null)
+            return false;
+
+        if (shape == null || shape.Length == 0 || pieceTransform == null ||
+            pieceTransform.childCount < shape.Length)
         {
             return false;
         }
 
-        Vector2 startPosition = new Vector2(transform.position.x - (columns - 1) * cellSpacing / 2f, transform.position.y - (rows - 1) * cellSpacing / 2f);
+        Vector2 startPosition = new Vector2(
+            transform.position.x - (columns - 1) * cellSpacing / 2f,
+            transform.position.y - (rows - 1) * cellSpacing / 2f
+        );
 
-        int startX = Mathf.RoundToInt((piecePosition.x - startPosition.x) / cellSpacing);
-        int startY = Mathf.RoundToInt((piecePosition.y - startPosition.y) / cellSpacing);
+        int startX = Mathf.RoundToInt(
+            (piecePosition.x - startPosition.x) / cellSpacing
+        );
+
+        int startY = Mathf.RoundToInt(
+            (piecePosition.y - startPosition.y) / cellSpacing
+        );
 
         foreach (Vector2Int cell in shape)
         {
@@ -82,14 +117,17 @@ public class GridManager : MonoBehaviour
 
     public int ClearCompletedLines()
     {
+        if (occupied == null || placedBlocks == null)
+            return 0;
+
         bool[] fullRows = new bool[rows];
         bool[] fullColumns = new bool[columns];
-
         int linesCleared = 0;
 
         for (int y = 0; y < rows; y++)
         {
             bool complete = true;
+
             for (int x = 0; x < columns; x++)
             {
                 if (!occupied[x, y])
@@ -105,6 +143,7 @@ public class GridManager : MonoBehaviour
         for (int x = 0; x < columns; x++)
         {
             bool complete = true;
+
             for (int y = 0; y < rows; y++)
             {
                 if (!occupied[x, y])
@@ -157,5 +196,24 @@ public class GridManager : MonoBehaviour
         occupied[x, y] = false;
     }
 
-    // figure out a fair system or game architecture
+    public bool[,] GetBoardStateCopy()
+    {
+        if (occupied == null)
+        {
+            Debug.LogError("Board has not been initialized!", this);
+            return null;
+        }
+
+        bool[,] boardCopy = new bool[columns, rows];
+
+        for (int x = 0; x < columns; x++)
+        {
+            for (int y = 0; y < rows; y++)
+            {
+                boardCopy[x, y] = occupied[x, y];
+            }
+        }
+
+        return boardCopy;
+    }
 }

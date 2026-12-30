@@ -166,8 +166,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cellPrefab: {fileID: 6750200997291113135, guid: 7f39403f04b5e6542ac7b305d8083446,
     type: 3}
-  columns: 10
-  rows: 10
+  columns: 8
+  rows: 8
   cellSpacing: 1
 --- !u!1 &344581006
 GameObject:

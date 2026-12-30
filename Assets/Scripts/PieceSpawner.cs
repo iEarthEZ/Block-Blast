@@ -2,10 +2,14 @@
 
 public class PieceSpawner : MonoBehaviour
 {
+    [Header("Piece Settings")]
     [SerializeField] private GameObject piecePrefab;
     [SerializeField] private Transform[] spawnPoints;
 
     private int piecesPlacedThisSet = 0;
+    private GridManager gridManager;
+    private GameObject[] currentPieces = new GameObject[3];
+    private bool gameOverLogged = false;
 
     private Vector2Int[][] shapes =
     {
@@ -345,6 +349,16 @@ public class PieceSpawner : MonoBehaviour
         }
     };
 
+    private void Awake()
+    {
+        gridManager = FindObjectOfType<GridManager>();
+
+        if (gridManager == null)
+        {
+            Debug.LogError("GridManager not found!", this);
+        }
+    }
+
     private void Start()
     {
         SpawnInitialPieces();
@@ -353,39 +367,160 @@ public class PieceSpawner : MonoBehaviour
     private void SpawnInitialPieces()
     {
         if (piecePrefab == null)
+        {
+            Debug.LogError("Piece Prefab is not assigned!", this);
             return;
-        
+        }
+
         if (spawnPoints == null || spawnPoints.Length < 3)
+        {
+            Debug.LogError("Three spawn points are required!", this);
             return;
+        }
+
+        if (gridManager == null)
+        {
+            Debug.LogError("GridManager is missing!", this);
+            return;
+        }
+
+        bool[,] currentBoard = gridManager.GetBoardStateCopy();
+
+        if (currentBoard == null)
+            return;
+
+        Vector2Int[][] selectedHand = null;
+        const int maxAttempts = 100;
+
+        for (int attempt = 0; attempt < maxAttempts; attempt++)
+        {
+            Vector2Int[][] candidateHand = new Vector2Int[3][];
+
+            for (int i = 0; i < 3; i++)
+            {
+                int randomIndex = Random.Range(0, shapes.Length);
+                candidateHand[i] = shapes[randomIndex];
+            }
+
+            if (HandSolver.CanCompleteHand(currentBoard, candidateHand))
+            {
+                selectedHand = candidateHand;
+                break;
+            }
+        }
+
+        // Three single blocks are the safest fallback hand.
+        if (selectedHand == null)
+        {
+            Vector2Int[][] fallbackHand =
+            {
+                shapes[0],
+                shapes[0],
+                shapes[0]
+            };
+
+            if (HandSolver.CanCompleteHand(currentBoard, fallbackHand))
+            {
+                selectedHand = fallbackHand;
+                Debug.Log("Using fallback hand of three single blocks.");
+            }
+        }
+
+        if (selectedHand == null)
+        {
+            gameOverLogged = true;
+            Debug.Log("GAME OVER! No complete three-piece hand can fit on the board.");
+            return;
+        }
+
+        piecesPlacedThisSet = 0;
+        currentPieces = new GameObject[3];
+        gameOverLogged = false;
 
         for (int i = 0; i < 3; i++)
         {
-            SpawnPiece(i);
+            SpawnPiece(i, selectedHand[i]);
         }
     }
 
-    public void RegisterPlacedPiece()
+    public void RegisterPlacedPiece(GameObject placedPiece)
     {
+        if (placedPiece == null || currentPieces == null)
+            return;
+
+        int placedIndex = -1;
+
+        for (int i = 0; i < currentPieces.Length; i++)
+        {
+            if (currentPieces[i] == placedPiece)
+            {
+                placedIndex = i;
+                break;
+            }
+        }
+
+        if (placedIndex == -1)
+            return;
+
+        currentPieces[placedIndex] = null;
         piecesPlacedThisSet++;
+
+        Debug.Log("Pieces placed: " + piecesPlacedThisSet + "/3");
 
         if (piecesPlacedThisSet >= 3)
         {
-            piecesPlacedThisSet = 0;
-
             SpawnInitialPieces();
+            return;
         }
+
+        CheckGameOver();
     }
 
-    private void SpawnPiece(int slotIndex)
+    private void CheckGameOver()
     {
-        int randomIndex = Random.Range(0, shapes.Length);
+        if (gameOverLogged || gridManager == null)
+            return;
 
-        GameObject newPiece = Instantiate(piecePrefab, spawnPoints[slotIndex].position, Quaternion.identity);
+        bool[,] board = gridManager.GetBoardStateCopy();
+
+        if (board == null)
+            return;
+
+        for (int i = 0; i < currentPieces.Length; i++)
+        {
+            GameObject piece = currentPieces[i];
+
+            if (piece == null)
+                continue;
+
+            BlockPiece blockPiece = piece.GetComponent<BlockPiece>();
+
+            if (blockPiece == null)
+                continue;
+
+            if (HandSolver.CanPlaceAnywhere(board, blockPiece.GetShape()))
+            {
+                return;
+            }
+        }
+
+        gameOverLogged = true;
+        Debug.Log("GAME OVER! No remaining pieces can fit anywhere.");
+    }
+
+    private void SpawnPiece(int slotIndex, Vector2Int[] selectedShape)
+    {
+        GameObject newPiece = Instantiate(
+            piecePrefab,
+            spawnPoints[slotIndex].position,
+            Quaternion.identity
+        );
 
         BlockPiece blockPiece = newPiece.GetComponent<BlockPiece>();
 
         if (blockPiece == null)
         {
+            Debug.LogError("PiecePrefab is missing BlockPiece!", newPiece);
             Destroy(newPiece);
             return;
         }
@@ -394,12 +529,13 @@ public class PieceSpawner : MonoBehaviour
 
         if (pieceDrag == null)
         {
+            Debug.LogError("PiecePrefab is missing PieceDrag!", newPiece);
             Destroy(newPiece);
             return;
         }
 
         pieceDrag.SetPieceSpawner(this);
-
-        blockPiece.Initialize(shapes[randomIndex]);
+        blockPiece.Initialize(selectedShape);
+        currentPieces[slotIndex] = newPiece;
     }
 }
