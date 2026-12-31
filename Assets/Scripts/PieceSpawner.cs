@@ -424,7 +424,6 @@ public class PieceSpawner : MonoBehaviour
             if (HandSolver.CanCompleteHand(currentBoard, fallbackHand))
             {
                 selectedHand = fallbackHand;
-                Debug.Log("Using fallback hand of three single blocks.");
             }
         }
 
@@ -466,8 +465,6 @@ public class PieceSpawner : MonoBehaviour
 
         currentPieces[placedIndex] = null;
         piecesPlacedThisSet++;
-
-        Debug.Log("Pieces placed: " + piecesPlacedThisSet + "/3");
 
         if (piecesPlacedThisSet >= 3)
         {
@@ -518,7 +515,6 @@ public class PieceSpawner : MonoBehaviour
 
         if (blockPiece == null)
         {
-            Debug.LogError("PiecePrefab is missing BlockPiece!", newPiece);
             Destroy(newPiece);
             return;
         }
@@ -527,7 +523,6 @@ public class PieceSpawner : MonoBehaviour
 
         if (pieceDrag == null)
         {
-            Debug.LogError("PiecePrefab is missing PieceDrag!", newPiece);
             Destroy(newPiece);
             return;
         }

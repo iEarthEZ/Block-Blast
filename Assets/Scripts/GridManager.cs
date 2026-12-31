@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 
 public class GridManager : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class GridManager : MonoBehaviour
     [SerializeField] private int columns = 8;
     [SerializeField] private int rows = 8;
     [SerializeField] private float cellSpacing = 1f;
+    [SerializeField] private float clearAnimationDuration = 0.25f;
 
     private bool[,] occupied;
     private GameObject[,] placedBlocks;
@@ -209,17 +211,6 @@ public class GridManager : MonoBehaviour
         return linesCleared;
     }
 
-    private void ClearCell(int x, int y)
-    {
-        if (placedBlocks[x, y] != null)
-        {
-            Destroy(placedBlocks[x, y]);
-        }
-
-        placedBlocks[x, y] = null;
-        occupied[x, y] = false;
-    }
-
     public bool[,] GetBoardStateCopy()
     {
         if (occupied == null)
@@ -239,5 +230,48 @@ public class GridManager : MonoBehaviour
         }
 
         return boardCopy;
+    }
+
+    private void ClearCell(int x, int y)
+    {
+        GameObject block = placedBlocks[x, y];
+
+        placedBlocks[x, y] = null;
+        occupied[x, y] = false;
+
+        if (block != null)
+        {
+            StartCoroutine(AnimateBlockClear(block));
+        }
+    }
+
+    private IEnumerator AnimateBlockClear(GameObject block)
+    {
+        SpriteRenderer sprite = block.GetComponent<SpriteRenderer>();
+
+        Vector3 originalScale = block.transform.localScale;
+        Color originalColor = sprite != null ? sprite.color : Color.white;
+
+        float elapsed = 0f;
+
+        while (elapsed < clearAnimationDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = Mathf.Clamp01(elapsed / clearAnimationDuration);
+
+            block.transform.localScale = Vector3.Lerp(originalScale, Vector3.zero, progress);
+
+            if (sprite != null)
+            {
+                Color fadedColor = originalColor;
+                fadedColor.a = Mathf.Lerp(1f, 0f, progress);
+                sprite.color = fadedColor;
+            }
+
+            yield return null;
+        }
+
+        Destroy(block);
     }
 }

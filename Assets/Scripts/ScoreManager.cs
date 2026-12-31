@@ -6,12 +6,12 @@ public class ScoreManager : MonoBehaviour
     public static ScoreManager Instance { get; private set; }
 
     [SerializeField] private TMP_Text scoreText;
-    [SerializeField] private TMP_Text bestScoreText;
+    [SerializeField] private TMP_Text highScoreText;
 
     private int currentScore;
-    private int bestScore;
+    private int highScore;
 
-    private const string BestScoreKey = "QubiqoBestScore";
+    private const string HighScoreKey = "QubiqoBestScore";
 
     void Awake()
     {
@@ -23,7 +23,7 @@ public class ScoreManager : MonoBehaviour
 
         Instance = this;
 
-        bestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
+        highScore = PlayerPrefs.GetInt(HighScoreKey, 0);
     }
 
     void Start()
@@ -62,11 +62,11 @@ public class ScoreManager : MonoBehaviour
 
     private void UpdateBestScore()
     {
-        if (currentScore > bestScore)
+        if (currentScore > highScore)
         {
-            bestScore = currentScore;
+            highScore = currentScore;
 
-            PlayerPrefs.SetInt(BestScoreKey, bestScore);
+            PlayerPrefs.SetInt(HighScoreKey, highScore);
             PlayerPrefs.Save();
         }
     }
@@ -74,9 +74,9 @@ public class ScoreManager : MonoBehaviour
     private void UpdateUI()
     {
         if (scoreText != null)
-            scoreText.text = "Score: " + currentScore.ToString();
+            scoreText.text = "" + currentScore.ToString();
 
-        if (bestScoreText != null)
-            bestScoreText.text = "Best Score: " + bestScore.ToString();
+        if (highScoreText != null)
+            highScoreText.text = "Highest Score: " + highScore.ToString();
     }
 }

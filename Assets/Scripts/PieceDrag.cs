@@ -89,12 +89,7 @@ public class PieceDrag : MonoBehaviour
                 ScoreManager.Instance.AddPlacementScore(blocksPlaced);
                 ScoreManager.Instance.AddLineClearScore(linesCleared);
             }
-
-            if (linesCleared > 0)
-            {
-                Debug.Log("Lines cleared: " + linesCleared);
-            }
-
+            
             isLocked = true;
 
             if (pieceSpawner != null)
