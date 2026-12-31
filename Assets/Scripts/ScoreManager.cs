@@ -14,6 +14,9 @@ public class ScoreManager : MonoBehaviour
     private int highScore;
     private int comboCount;
 
+    public int CurrentScore => currentScore;
+    public int HighScore => highScore;
+
     private const string HighScoreKey = "QubiqoBestScore";
 
     private void Awake()

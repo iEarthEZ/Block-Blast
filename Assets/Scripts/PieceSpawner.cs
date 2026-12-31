@@ -475,6 +475,7 @@ public class PieceSpawner : MonoBehaviour
         CheckGameOver();
     }
 
+
     private void CheckGameOver()
     {
         if (gameOverLogged || gridManager == null)
@@ -485,10 +486,8 @@ public class PieceSpawner : MonoBehaviour
         if (board == null)
             return;
 
-        for (int i = 0; i < currentPieces.Length; i++)
+        foreach (GameObject piece in currentPieces)
         {
-            GameObject piece = currentPieces[i];
-
             if (piece == null)
                 continue;
 
@@ -503,9 +502,27 @@ public class PieceSpawner : MonoBehaviour
             }
         }
 
-        gameOverLogged = true;
-        Debug.Log("GAME OVER! No remaining pieces can fit anywhere.");
+        LogGameOver();
+        return;
     }
+
+
+    private void LogGameOver()
+    {
+        if (gameOverLogged)
+            return;
+
+        gameOverLogged = true;
+
+        if (GameManager.Instance != null)
+        {
+            int score = ScoreManager.Instance != null ? ScoreManager.Instance.CurrentScore : 0;
+            int highScore = ScoreManager.Instance != null ? ScoreManager.Instance.HighScore : 0;
+
+            GameManager.Instance.ShowGameOver(score, highScore);
+        }
+    }
+
 
     private void SpawnPiece(int slotIndex, Vector2Int[] selectedShape)
     {
