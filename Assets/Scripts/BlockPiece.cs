@@ -50,7 +50,21 @@ public class BlockPiece : MonoBehaviour
         foreach (Vector2Int cell in shape)
         {
             GameObject block = Instantiate(blockUnitPrefab, transform);
-            block.transform.localPosition = new Vector3(cell.x, cell.y, 0f);
+            block.transform.localPosition = new Vector3(cell.x * 2.1f, cell.y * 2.1f, 0f);
+
+            BoxCollider2D blockCollider = block.GetComponent<BoxCollider2D>();
+
+            if (blockCollider == null)
+                blockCollider = block.AddComponent<BoxCollider2D>();
+
+            blockCollider.offset = Vector2.zero;
+            blockCollider.size = Vector2.one;
+            blockCollider.isTrigger = false;
+
+            PieceBlockCollider hitbox = block.GetComponent<PieceBlockCollider>();
+
+            if (hitbox == null)
+                block.AddComponent<PieceBlockCollider>();
         }
 
         blocksSpawned = true;

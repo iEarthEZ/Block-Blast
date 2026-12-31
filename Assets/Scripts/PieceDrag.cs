@@ -57,11 +57,7 @@ public class PieceDrag : MonoBehaviour
 
         Vector3 snappedPosition = gridManager.GetNearestCellPosition(transform.position);
 
-        bool placed = gridManager.TryPlacePiece(
-            snappedPosition,
-            blockPiece.GetShape(),
-            blockPiece.transform
-        );
+        bool placed = gridManager.TryPlacePiece(snappedPosition, blockPiece.GetShape(), blockPiece.transform);
 
         if (placed)
         {
@@ -69,6 +65,14 @@ public class PieceDrag : MonoBehaviour
             transform.SetParent(gridManager.transform, true);
 
             int linesCleared = gridManager.ClearCompletedLines();
+
+            int blocksPlaced = blockPiece.GetShape().Length;
+
+            if (ScoreManager.Instance != null)
+            {
+                ScoreManager.Instance.AddPlacementScore(blocksPlaced);
+                ScoreManager.Instance.AddLineClearScore(linesCleared);
+            }
 
             if (linesCleared > 0)
             {
@@ -82,11 +86,12 @@ public class PieceDrag : MonoBehaviour
                 pieceSpawner.RegisterPlacedPiece(gameObject);
             }
 
-            Collider2D pieceCollider = GetComponent<Collider2D>();
+            Collider2D[] colliders = GetComponentsInChildren<Collider2D>(true);
 
-            if (pieceCollider != null)
+            foreach (Collider2D pieceCollider in colliders)
             {
-                pieceCollider.enabled = false;
+                if (pieceCollider != null)
+                    pieceCollider.enabled = false;
             }
 
             enabled = false;
@@ -95,5 +100,20 @@ public class PieceDrag : MonoBehaviour
         {
             transform.position = originalPosition;
         }
+    }
+
+    public void HandleMouseDown()
+    {
+        OnMouseDown();
+    }
+
+    public void HandleMouseDrag()
+    {
+        OnMouseDrag();
+    }
+
+    public void HandleMouseUp()
+    {
+        OnMouseUp();
     }
 }
