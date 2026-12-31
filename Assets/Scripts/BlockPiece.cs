@@ -50,7 +50,7 @@ public class BlockPiece : MonoBehaviour
         foreach (Vector2Int cell in shape)
         {
             GameObject block = Instantiate(blockUnitPrefab, transform);
-            block.transform.localPosition = new Vector3(cell.x * 2.1f, cell.y * 2.1f, 0f);
+            block.transform.localPosition = new Vector3(cell.x * 2.25f, cell.y * 2.25f, 0f);
 
             BoxCollider2D blockCollider = block.GetComponent<BoxCollider2D>();
 
