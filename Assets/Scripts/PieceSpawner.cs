@@ -6,6 +6,8 @@ public class PieceSpawner : MonoBehaviour
     [SerializeField] private GameObject piecePrefab;
     [SerializeField] private Transform[] spawnPoints;
 
+    [SerializeField] private float trayPieceScale = 0.4f;
+    [SerializeField] private float pieceCellSpacing = 2.25f;
     private int piecesPlacedThisSet = 0;
     private GridManager gridManager;
     private GameObject[] currentPieces = new GameObject[3];
@@ -510,11 +512,7 @@ public class PieceSpawner : MonoBehaviour
 
     private void SpawnPiece(int slotIndex, Vector2Int[] selectedShape)
     {
-        GameObject newPiece = Instantiate(
-            piecePrefab,
-            spawnPoints[slotIndex].position,
-            Quaternion.identity
-        );
+        GameObject newPiece = Instantiate(piecePrefab, spawnPoints[slotIndex].position, Quaternion.identity);
 
         BlockPiece blockPiece = newPiece.GetComponent<BlockPiece>();
 
@@ -536,6 +534,26 @@ public class PieceSpawner : MonoBehaviour
 
         pieceDrag.SetPieceSpawner(this);
         blockPiece.Initialize(selectedShape);
+        newPiece.transform.localScale = Vector2.one * trayPieceScale;
+
+        int minX = selectedShape[0].x;
+        int maxX = selectedShape[0].x;
+        int minY = selectedShape[0].y;
+        int maxY = selectedShape[0].y;
+
+        foreach (Vector2Int cell in selectedShape)
+        {
+            minX = Mathf.Min(minX, cell.x);
+            maxX = Mathf.Max(maxX, cell.x);
+
+            minY = Mathf.Min(minY, cell.y);
+            maxY = Mathf.Max(maxY, cell.y);
+        }
+
+        Vector3 centerOffset = new Vector3((minX + maxX) * pieceCellSpacing / 2f, (minY + maxY) * pieceCellSpacing / 2f, 0);
+
+        newPiece.transform.position = spawnPoints[slotIndex].position - centerOffset * trayPieceScale;
+
         currentPieces[slotIndex] = newPiece;
     }
 }

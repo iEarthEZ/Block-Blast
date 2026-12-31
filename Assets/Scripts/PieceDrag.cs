@@ -7,6 +7,7 @@ public class PieceDrag : MonoBehaviour
     private GridManager gridManager;
     private PieceSpawner pieceSpawner;
     private Vector3 originalPosition;
+    private Vector3 originalScale;
     private bool isLocked = false;
 
     private Transform placementPreviewRoot;
@@ -35,9 +36,18 @@ public class PieceDrag : MonoBehaviour
         if (isLocked || mainCamera == null)
             return;
 
-        dragOffset = transform.position - GetMouseWorldPosition();
-        dragOffset.z = 0f;
         originalPosition = transform.position;
+        originalScale = transform.localScale;
+
+        Vector3 mousePosition = GetMouseWorldPosition();
+        Vector3 localMouseOffset = transform.InverseTransformPoint(mousePosition);
+
+        transform.localScale = Vector3.one;
+
+        transform.position = mousePosition - transform.TransformVector(localMouseOffset);
+
+        dragOffset = transform.position - mousePosition;
+        dragOffset.z = 0f;
     }
 
     private void OnMouseDrag()
@@ -105,6 +115,7 @@ public class PieceDrag : MonoBehaviour
         else
         {
             transform.position = originalPosition;
+            transform.localScale = originalScale;
         }
     }
 
