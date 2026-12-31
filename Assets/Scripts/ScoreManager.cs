@@ -5,15 +5,18 @@ public class ScoreManager : MonoBehaviour
 {
     public static ScoreManager Instance { get; private set; }
 
+    [Header("Score UI")]
     [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text highScoreText;
+    [SerializeField] private TMP_Text comboText;
 
     private int currentScore;
     private int highScore;
+    private int comboCount;
 
     private const string HighScoreKey = "QubiqoBestScore";
 
-    void Awake()
+    private void Awake()
     {
         if (Instance != null && Instance != this)
         {
@@ -26,11 +29,35 @@ public class ScoreManager : MonoBehaviour
         highScore = PlayerPrefs.GetInt(HighScoreKey, 0);
     }
 
-    void Start()
+    private void Start()
     {
         UpdateUI();
     }
 
+    public void RegisterPlacement(int blocksPlaced, int linesCleared)
+    {
+        // Points for placing blocks.
+        currentScore += blocksPlaced;
+
+        if (linesCleared > 0)
+        {
+            comboCount++;
+
+            int linePoints = linesCleared * 10;
+            int multiLineBonus = (linesCleared - 1) * 5;
+            int multiplier = Mathf.Min(comboCount, 5);
+
+            currentScore +=
+                (linePoints + multiLineBonus) * multiplier;
+        }
+        else
+        {
+            comboCount = 0;
+        }
+
+        UpdateBestScore();
+        UpdateUI();
+    }
 
     public void AddPlacementScore(int blocksPlaced)
     {
@@ -57,6 +84,8 @@ public class ScoreManager : MonoBehaviour
     public void ResetScore()
     {
         currentScore = 0;
+        comboCount = 0;
+
         UpdateUI();
     }
 
@@ -74,9 +103,23 @@ public class ScoreManager : MonoBehaviour
     private void UpdateUI()
     {
         if (scoreText != null)
-            scoreText.text = "" + currentScore.ToString();
+            scoreText.text = currentScore.ToString();
 
         if (highScoreText != null)
-            highScoreText.text = "Highest Score: " + highScore.ToString();
+            highScoreText.text = "Highest Score: " + highScore;
+
+        if (comboText != null)
+        {
+            bool showCombo = comboCount >= 2;
+
+            comboText.gameObject.SetActive(showCombo);
+
+            if (showCombo)
+            {
+                int multiplier = Mathf.Min(comboCount, 5);
+
+                comboText.text = "COMBO x" + multiplier + "!";
+            }
+        }
     }
 }
