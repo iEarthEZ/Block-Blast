@@ -1,10 +1,11 @@
 # Qubiqo
+<img width="354" height="600" alt="image" src="https://github.com/user-attachments/assets/f321a173-4781-4faa-b5bf-11231672cbc3" />
 
 block game.
 
 ## About the Game
 
-Qubiqo is a casual grid-based puzzle game built in Unity. The idea is simple: youre given a board, a selection of differently shaped blocks, and the freedom to place them wherever they fit. Complete an entire row or column to clear it make room for more pieces and keep your game going for as long as possible.
+Qubiqo is a casual grid-based puzzle game built in Unity. The idea is simple: youre given a board, a selection of differently shaped blocks, and the freedom to place them wherever they fit. Complete an entire row or column to clear it make room for more pieces and keep your game going for as long as possible. NOTE: No ai was used in the development or art.
 
 It takes a few seconds to understand, but getting a good score requires a bit more thought. A placement that looks convenient now might leave you with very few options later. Learning how to manage space recognize patterns and plan ahead is what makes the game interesting.
 
